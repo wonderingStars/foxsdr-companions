@@ -37,6 +37,7 @@ sample files decode; **generated** = only signals made by a generator. Details a
 | `hamdrm/` | HamDRM digital SSTV | QSSTV | GPL-3.0-or-later | generated |
 | `msumrcal/` | Meteor-M MSU-MR infrared calibration (text in, text out) | SatDump | GPL-3.0-only | generated |
 | `mdc/` | MDC-1200 and Fleetsync I | mdc-encode-decode, fsync-mdc1200-decode | GPL-2.0-only | generated |
+| `tetravoice/` | TETRA speech frames to sound, through a speech library the user installs (mbelib-neo); no codec inside | none (our own program) | GPL-2.0-or-later | stand-in library; real library tried by hand |
 
 ## Build
 
@@ -51,7 +52,7 @@ ctest --test-dir build -C Release --parallel 4 --timeout 300
 
 `-DFOXSDR_HELPER_<NAME>=OFF` leaves one program out (`MULTIMON`, `HFMODES`, `TRUNKFMT`, `ATN`, `RTL433`, `PACKET`, `JS8`,
 `TETRAPOL`, `STDC`, `SONDES`, `TRUNKCTL`, `WEAKMODES`, `WEAKMODES2`, `FLDIGIMODES`, `HFDL`, `HAMDRM`,
-`MSUMRCAL`, `MDC`). Each program also builds alone: `cmake -S <folder> -B <build> ...`. A few tests use real recordings that
+`MSUMRCAL`, `MDC`, `TETRAVOICE`). Each program also builds alone: `cmake -S <folder> -B <build> ...`. A few tests use real recordings that
 are not part of this repository; they look for them under the folder given as `-DFOXSDR_SAMPLES_DIR=<folder>` and are
 skipped when it is not set. The upstream projects' own sample recordings are not included, because they carry no stated licence. Tests that use them are left out unless the sample is found under `<folder>/` in that directory, and the pinned outputs for them are not shipped (run the tests once with the folder's update variable, for example `MM_UPDATE=1`, to create them). Samples: multimon-ng `test/samples/` (https://github.com/EliasOenal/multimon-ng; the FLAC files converted to raw 22050 Hz mono s16, file names as in `multimon/test/CMakeLists.txt`), JS8Call `media/tests/` (https://github.com/js8call/js8call), WSJT-X `samples/` (https://git.code.sf.net/p/wsjt/wsjtx; WAV converted to raw s16 by removing the 44-byte header), rs1729/RS `mk2a/Mk2a_9600.bytes` (https://github.com/rs1729/RS), and the recordings named in the folder READMEs for `hfdl`, `hfmodes`, `packet` and `stdc`.
 

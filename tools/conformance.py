@@ -2,7 +2,7 @@
 """Protocol conformance check for one FoxSDR GPL helper executable (pipe protocol version 1, docs/PIPE-PROTOCOL.md).
 
 Run it with isolated mode:   python -I tools/conformance.py --exe <helper.exe> --manifest <name>.helper.json
-                                                           [--dumpbin <path to dumpbin.exe>]
+                                                           [--dumpbin <path to dumpbin.exe>] [--arg=<extra argument>]...
 
 What it checks (every failure is printed as "FAIL <check>: <reason>"; the exit code is 0 only if nothing failed):
   manifest   the manifest file parses and has the fields PIPE-PROTOCOL.md requires; `--foxsdr-helper-info` prints ONE valid
@@ -33,6 +33,10 @@ import time
 BAD_DLLS = ("ws2_32", "wsock32", "wininet", "winhttp", "urlmon")
 BYTES_PER_SAMPLE = {"s16": 2, "f32": 4, "cs16": 4, "cf32": 8, "cu8": 2, "cs8": 2, "sym": 1, "bits": 1}
 TEXT_FORMATS = ("avlc-hex", "msumr-lines", "csbk-hex")
+# fixed-size binary records, not samples: one second of "silence" is this many bytes (tetravoice: 33 speech frames
+# of all-zero bits, 152 bytes each; layout in tetravoice/README.md)
+RECORD_FORMATS = {"tetra-frames": b"".join(b"TV\x01\x01\x01\x00\x00\x00" + bytes([i, 0, 0, 0]) + bytes(140)
+                                           for i in range(33))}
 # fixed rate of symbol formats that the manifest's audio rate does not describe
 SYMBOL_RATE = {"sym": 1200, "bits": 8000}
 # arguments a helper needs on top of --foxsdr-helper/--format/--rate to run at all (taken from its README / manifest)
@@ -281,6 +285,7 @@ def main():
     ap.add_argument("--exe", required=True)
     ap.add_argument("--manifest", required=True)
     ap.add_argument("--dumpbin")
+    ap.add_argument("--arg", action="append", default=[], help="added to every run of the helper")
     a = ap.parse_args()
     exe = os.path.abspath(a.exe)
     if not os.path.isfile(exe):
@@ -324,7 +329,7 @@ def main():
         ok("info", "one JSON manifest, equal to the manifest file")
 
     base = ["--foxsdr-helper", "1"]
-    extra = EXTRA_ARGS.get(manifest.get("name"), [])
+    extra = EXTRA_ARGS.get(manifest.get("name"), []) + a.arg
     formats = manifest_formats(manifest)
     modes = [f for f in formats]
     if manifest.get("name") == "trunkfmt":
@@ -337,6 +342,8 @@ def main():
         check_run("empty[%s]" % fmt, manifest, exe, args, b"")
         if fmt in TEXT_FORMATS:
             data = b"\n" * 100
+        elif fmt in RECORD_FORMATS:
+            data = RECORD_FORMATS[fmt]
         else:
             bps = BYTES_PER_SAMPLE.get(fmt)
             if bps is None:

@@ -35,6 +35,7 @@ set(FOXSDR_HELPERS
   "hamdrm|HAMDRM|hamdrm"
   "msumrcal|MSUMRCAL|msumrcal"
   "mdc|MDC|mdc-helper"
+  "tetravoice|TETRAVOICE|tetravoice-helper"
 )
 
 set(FOXSDR_SAMPLES_DIR "" CACHE PATH "optional folder of real recordings for the tests that use them (they are skipped when it is empty)")
@@ -59,6 +60,10 @@ foreach(_entry IN LISTS FOXSDR_HELPERS)
                --manifest ${CMAKE_CURRENT_SOURCE_DIR}/${_dir}/${_dir}.helper.json)
       if(FOXSDR_DUMPBIN)
         list(APPEND _cmd --dumpbin ${FOXSDR_DUMPBIN})
+      endif()
+      # tetravoice cannot run without a speech library: the check names the folder's own stand-in
+      if(_dir STREQUAL "tetravoice")
+        list(APPEND _cmd --arg=--library --arg=$<TARGET_FILE:tetravoice-standin>)
       endif()
       add_test(NAME conformance_${_dir} COMMAND ${_cmd})
       set_tests_properties(conformance_${_dir} PROPERTIES TIMEOUT 300)

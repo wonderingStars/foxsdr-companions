@@ -1,0 +1,21 @@
+{
+  "name": "tetravoice",
+  "version": "0.1.0",
+  "licence": "GPL-2.0-or-later",
+  "source": "https://github.com/wonderingStars/foxsdr-companions",
+  "upstream": "none: our own program; it loads mbelib-neo (installed by the user) at run time",
+  "executable": "tetravoice.exe",
+  "protocol": 1,
+  "input": "frames",
+  "input_description": "fixed 152-byte TETRA speech frame records (README.md); the caller sends only unencrypted speech",
+  "formats": ["tetra-frames"],
+  "rate": 8000,
+  "options": ["--library <path to mbe-neo.dll>"],
+  "hello_extra_fields": ["records"],
+  "no_decryption": true,
+  "events": {
+    "status": ["state", "text", "library_version"],
+    "audio": ["call", "seq", "pcm"],
+    "error": ["code", "text", "call", "seq"]
+  }
+}

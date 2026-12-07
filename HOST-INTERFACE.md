@@ -33,6 +33,7 @@ Notes that apply to every row:
 | `hamdrm/` `hamdrm.exe` (v1.0.0) | QSSTV (ON4QZ), commit 31c323ccb848, https://github.com/ON4QZ/QSSTV | GPL-3.0-or-later | audio: `s16`, `f32`; rate 12000 Hz only (the host decimates 48 kHz) | `--rate 12000`; `--out-dir <DIR>` to have files written (no file bytes on stdout) | no | **must show** a statement that the program is based in whole or in part on QSSTV (`hamdrm/COPYING`); the helper says so in its README, source and `--version`: `hamdrm 1.0.0, based in whole or in part on QSSTV (ON4QZ), commit 31c323ccb848bade1dbab0a96890073f7b9455ea` | generated only (tests use QSSTV's own transmit chain, so a shared misreading of the standard is not caught; no real recording) |
 | `msumrcal/` `msumrcal.exe` (v1.0.0) | SatDump, commit 9fee0793c7d4, https://github.com/SatDump/SatDump (infrared calibrator) | GPL-3.0-only | text: `--format msumr-lines` (`T` telemetry and `P` pixel-row records from a Meteor LRPT decoder; byte offsets in README); no samples; `--rate` optional and not used | `--format msumr-lines`; `--cold-offset-k <K>` (the "M2-2 patch" cold offset, +40 K, is an option the host must pass); `--lines-per-tlm N`, `--emit coeffs|bt|both` optional | no | not stated | generated only (arithmetic checked from the same Planck constants; no real satellite pass; the channel wavenumbers look like a stand-in, so absolute brightness temperature may be off by a few kelvin) |
 | `mdc/` `mdc-helper.exe` (v1.0.0) | mdc-encode-decode (Matthew Kaufman), commit 45fc9095fbde, https://github.com/atmatthewat/mdc-encode-decode; fsync-mdc1200-decode, commit 287356a99d44, https://github.com/russinnes/fsync-mdc1200-decode (Fleetsync I) | GPL-2.0-only | audio: `s16`, `f32`; rate 8000 to 96000 Hz, 48000 recommended | `--rate`; `--no-mdc`, `--no-fleetsync`, `--report-bad` optional; Fleetsync II is not decoded here (see trunkfmt) | yes: `--hide-ids` (same id, same token within one run) | not stated | generated only (nothing real: no MDC-1200 or Fleetsync I recording was available) |
+| `tetravoice/` `tetravoice.exe` (v0.1.0) | none: our own program; it loads the user's mbelib-neo (2.5.0 or newer, https://github.com/arancormonk/mbelib-neo) at run time | GPL-2.0-or-later | binary: `--format tetra-frames`, 152-byte speech-frame records (`tetravoice/README.md`); `--rate 8000` is the OUTPUT rate | `--rate 8000`, `--library <path to mbe-neo.dll>` | no identities pass through it | none | stand-in library only; no real library, no real signal |
 
 Event types (every helper prints the hello line first):
 
@@ -56,6 +57,7 @@ Event types (every helper prints the hello line first):
 | `hamdrm` | `sync`, `mode`, `header`, `segment`, `file`, `stats`, `status` |
 | `msumrcal` | `cal`, `bt`, `stats`, `status` |
 | `mdc` | `mdc1200`, `mdc1200_crc_fail`, `fleetsync1`, `stats` |
+| `tetravoice` | `status`, `audio`, `error` |
 
 ## 2. Event fields per helper
 
@@ -222,6 +224,15 @@ Copied from the `events` object of each manifest (the field names the manifest l
 - `mdc1200_crc_fail`: `frame`, `crc_ok`
 - `fleetsync1`: `cmd`, `subcmd`, `from_fleet`, `from_unit`, `to_fleet`, `to_unit`, `all_call`, `baud`, `raw`, `payload`, `crc_ok`
 - `stats`: `samples`, `mdc1200`, `mdc1200_double`, `mdc1200_ecc_corrected`, `mdc1200_crc_fail`, `fleetsync1`, `fleetsync2_ignored`
+
+### `tetravoice`
+
+Hello line adds `records` (1: the record version it reads). `status`: `state` (`ready`), `library_version`, `text`.
+`audio`: `call`, `seq` (both echoed from the record), `pcm` (base64 of 240 signed 16-bit little-endian samples,
+8000 Hz mono). `error`: `code` (`library-missing`, `library-wrong-kind`, `library-load-failed`, `library-no-tetra`,
+`library-fault`, `no-decoder`, `decode-failed`, `bad-bits`, `bad-record`), `text`, and `call`/`seq` when it is about
+one frame. Every frame record is answered by exactly one `audio` or `error` line, in order; a reset record by none.
+Exit codes: 0 end of input, 2 command line, 3 library unusable, 4 malformed input, 5 the library crashed.
 
 ## 3. Things the table cannot say in one cell
 

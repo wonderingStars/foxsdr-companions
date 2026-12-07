@@ -20,6 +20,7 @@ source files); this table only points to it. Where a folder contains code of ano
 | `sondes` | GPL-3.0-only | rs1729/RS |
 | `stdc` | GPL-3.0 (version 3) | inmarsatc |
 | `tetrapol` | GPL-2.0-only | tetrapol-kit-2023 |
+| `tetravoice` | GPL-2.0-or-later | none (our own program; loads a library the user installs) |
 | `trunkctl` | GPL-3.0-only | trunk-recorder, edacs-fm |
 | `trunkfmt` | GPL-3.0-or-later | sdrtrunk |
 | `weakmodes` | GPL-3.0-or-later | WSJT-X, wsjtx-ft2libre |
