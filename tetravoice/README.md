@@ -60,5 +60,5 @@ The exit code is 0 at the end of the input and 2 for a wrong command line.
 
 `test/test_tetravoice.py` drives the built program with our own stand-in libraries (`standin/`), which contain no
 codec: a "decoded" block there is a pattern that shows which bits arrived and how many frames that call's state has
-seen. **These tests load no real mbelib-neo.** Separately, the published windows-x64 build of mbelib-neo 2.6.15
-was loaded by hand (2026-12-07): it decoded speech frames without an error.
+seen. **These tests load no real mbelib-neo.** What was tried (2026-12-07): the stand-in library in the tests;
+by hand the real mbelib-neo 2.6.15 on a recording of a real cell, off line and in a FoxSDR window; no live signal.
